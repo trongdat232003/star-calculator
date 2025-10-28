@@ -7,15 +7,31 @@ const StarCalculator = () => {
   const [showResult, setShowResult] = useState(false);
   const [requiredReviews, setRequiredReviews] = useState(0);
 
+  // ✅ Làm tròn đến 1 chữ số thập phân dựa theo chữ số thập phân thứ 2
+  const roundToOne = (value) => {
+    if (isNaN(value)) return 0;
+    const secondDecimal = Math.floor((value * 100) % 10);
+    const rounded =
+      secondDecimal >= 5
+        ? Math.ceil(value * 10) / 10
+        : Math.floor(value * 10) / 10;
+    return Math.min(5, Math.max(0, rounded)); // giới hạn 0–5
+  };
+
   const handleCalculate = (e) => {
     e.preventDefault();
 
-    // Get input values
-    const currentRate = parseFloat(currentRating);
-    const currentCount = parseInt(currentReviews);
-    const targetRate = parseFloat(targetRating);
+    const currentRateRaw = parseFloat(currentRating);
+    const targetRateRaw = parseFloat(targetRating);
+    const currentCount = Math.max(
+      0,
+      Math.round(parseFloat(currentReviews)) || 0
+    );
 
-    // Validate inputs
+    const currentRate = roundToOne(currentRateRaw);
+    const targetRate = roundToOne(targetRateRaw);
+
+    // ⚙️ Validation
     if (!currentRate || !currentCount || !targetRate) {
       alert("Vui lòng điền đầy đủ thông tin!");
       return;
@@ -36,29 +52,27 @@ const StarCalculator = () => {
       return;
     }
 
-    if (currentCount < 0) {
+    if (currentCount <= 0) {
       alert("Số đánh giá hiện tại phải lớn hơn 0!");
       return;
     }
 
-    // Calculate required 5-star reviews using ReviewTrackers formula
-    // Formula: x = (N × (D - R)) / (5 - D)
-    // Where: N = current reviews, R = current rating, D = desired rating, x = required 5-star reviews
-
-    const numerator = currentCount * (targetRate - currentRate);
-    const denominator = 5 - targetRate;
-
-    if (denominator <= 0) {
-      alert("Không thể đạt được đánh giá mục tiêu này!");
+    if (targetRate >= 5) {
+      setRequiredReviews("∞");
+      setShowResult(true);
       return;
     }
 
-    const needed = Math.ceil(numerator / denominator);
+    // ✅ Công thức: x = (N × (D - R)) / (5 - D)
+    const numerator = currentCount * (targetRate - currentRate);
+    const denominator = 5 - targetRate;
+
+    const needed = Math.ceil(numerator / denominator); // làm tròn lên số nguyên
 
     setRequiredReviews(needed);
     setShowResult(true);
 
-    // Scroll to result
+    // Cuộn xuống kết quả
     setTimeout(() => {
       const resultElement = document.getElementById("result");
       if (resultElement) {
@@ -79,7 +93,7 @@ const StarCalculator = () => {
     <div className="calculator-container">
       <div className="calculator-card">
         <div className="calculator-header">
-          <h1>Star Calculator</h1>
+          <h1>⭐ Star Calculator</h1>
           <p>Tính toán số sao cần thiết để đạt được đánh giá mong muốn</p>
         </div>
 
@@ -113,7 +127,7 @@ const StarCalculator = () => {
                   placeholder="4.75"
                   min="0"
                   max="5"
-                  step="0.01"
+                  step="0.1"
                   value={targetRating}
                   onChange={(e) => setTargetRating(e.target.value)}
                   required
@@ -155,7 +169,7 @@ const StarCalculator = () => {
             <div className="result-box">
               <h3>Bạn cần thêm</h3>
               <div className="result-number">
-                {requiredReviews.toLocaleString()}
+                {requiredReviews === "∞" ? "Vô hạn" : String(requiredReviews)}
               </div>
               <div className="result-label">đánh giá 5 sao</div>
               <p
@@ -165,7 +179,9 @@ const StarCalculator = () => {
                   opacity: 0.9,
                 }}
               >
-                để đạt được đánh giá {targetRating} sao
+                {requiredReviews === "∞"
+                  ? "Không thể đạt tuyệt đối 5.0 do đã có đánh giá thấp hơn."
+                  : `để đạt được đánh giá ${roundToOne(targetRating)} sao`}
               </p>
             </div>
 
