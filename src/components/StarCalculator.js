@@ -33,7 +33,7 @@ const StarCalculator = () => {
 
     // ⚙️ Validation
     if (!currentRate || !currentCount || !targetRate) {
-      alert("Vui lòng điền đầy đủ thông tin!");
+      alert("Vui lòng điền đầy đủ thông tin!!!!!!");
       return;
     }
 
