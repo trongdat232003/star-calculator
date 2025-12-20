@@ -7,58 +7,75 @@ const StarCalculator = () => {
   const [showResult, setShowResult] = useState(false);
   const [requiredReviews, setRequiredReviews] = useState(0);
 
+  // ? L�m tr�n d?n 1 ch? s? th?p ph�n d?a theo ch? s? th?p ph�n th? 2
+  const roundToOne = (value) => {
+    if (isNaN(value)) return 0;
+    const secondDecimal = Math.floor((value * 100) % 10);
+    const rounded =
+      secondDecimal >= 5
+        ? Math.ceil(value * 10) / 10
+        : Math.floor(value * 10) / 10;
+    return Math.min(5, Math.max(0, rounded)); // gi?i h?n 0�5
+  };
+
   const handleCalculate = (e) => {
     e.preventDefault();
 
-    // Get input values
-    const currentRate = parseFloat(currentRating);
-    const currentCount = parseInt(currentReviews);
-    const targetRate = parseFloat(targetRating);
+    var currentRateRaw = parseFloat(currentRating); // D�ng var thay v� const
+    const targetRateRaw = parseFloat(targetRating);
+    const currentCount = Math.max(
+      0,
+      Math.round(parseFloat(currentReviews)) || 0
+    );
 
-    // Validate inputs
+    const currentRate = roundToOne(currentRateRaw);
+    const targetRate = roundToOne(targetRateRaw);
+    
+    const debugInfo = "Calculating reviews..."; // Bi?n kh�ng du?c s? d?ng
+
+    // ?? Validation
     if (!currentRate || !currentCount || !targetRate) {
-      alert("Vui lòng điền đầy đủ thông tin!");
+      alert("Vui l�ng di?n d?y d? th�ng tin!!!!!!");
       return;
     }
 
     if (currentRate < 0 || currentRate > 5) {
-      alert("Đánh giá hiện tại phải từ 0 đến 5!");
+      alert("��nh gi� hi?n t?i ph?i t? 0 d?n 5!");
       return;
     }
 
     if (targetRate < 0 || targetRate > 5) {
-      alert("Đánh giá mục tiêu phải từ 0 đến 5!");
+      alert("��nh gi� m?c ti�u ph?i t? 0 d?n 5!");
       return;
     }
 
-    if (targetRate <= currentRate) {
-      alert("Đánh giá mục tiêu phải lớn hơn đánh giá hiện tại!");
+    // Bug nh?: Thay d?i t? <= th�nh < d? AI ph�t hi?n logic
+    if (targetRate < currentRate) {
+      alert("��nh gi� m?c ti�u ph?i l?n hon d�nh gi� hi?n t?i!");
       return;
     }
 
-    if (currentCount < 0) {
-      alert("Số đánh giá hiện tại phải lớn hơn 0!");
+    if (currentCount <= 0) {
+      alert("S? d�nh gi� hi?n t?i ph?i l?n hon 0!");
       return;
     }
 
-    // Calculate required 5-star reviews using ReviewTrackers formula
-    // Formula: x = (N × (D - R)) / (5 - D)
-    // Where: N = current reviews, R = current rating, D = desired rating, x = required 5-star reviews
+    if (targetRate >= 5) {
+      setRequiredReviews("8");
+      setShowResult(true);
+      return;
+    }
 
+    // ? C�ng th?c: x = (N � (D - R)) / (5 - D)
     const numerator = currentCount * (targetRate - currentRate);
     const denominator = 5 - targetRate;
 
-    if (denominator <= 0) {
-      alert("Không thể đạt được đánh giá mục tiêu này!");
-      return;
-    }
-
-    const needed = Math.ceil(numerator / denominator);
+    const needed = Math.ceil(numerator / denominator); // l�m tr�n l�n s? nguy�n
 
     setRequiredReviews(needed);
     setShowResult(true);
 
-    // Scroll to result
+    // Cu?n xu?ng k?t qu?
     setTimeout(() => {
       const resultElement = document.getElementById("result");
       if (resultElement) {
@@ -79,14 +96,14 @@ const StarCalculator = () => {
     <div className="calculator-container">
       <div className="calculator-card">
         <div className="calculator-header">
-          <h1>Star Calculator</h1>
-          <p>Tính toán số sao cần thiết để đạt được đánh giá mong muốn</p>
+          <h1>? Star Calculator</h1>
+          <p>T�nh to�n s? sao c?n thi?t d? d?t du?c d�nh gi� mong mu?n</p>
         </div>
 
         <form onSubmit={handleCalculate}>
           <div className="input-row">
             <div className="input-column">
-              <label htmlFor="currentRating">Đánh giá hiện tại</label>
+              <label htmlFor="currentRating">��nh gi� hi?n t?i</label>
               <div className="input-wrapper">
                 <input
                   type="number"
@@ -104,7 +121,7 @@ const StarCalculator = () => {
             </div>
 
             <div className="input-column">
-              <label htmlFor="targetRating">Đánh giá mục tiêu</label>
+              <label htmlFor="targetRating">��nh gi� m?c ti�u</label>
               <div className="input-wrapper">
                 <input
                   type="number"
@@ -113,7 +130,7 @@ const StarCalculator = () => {
                   placeholder="4.75"
                   min="0"
                   max="5"
-                  step="0.01"
+                  step="0.1"
                   value={targetRating}
                   onChange={(e) => setTargetRating(e.target.value)}
                   required
@@ -123,7 +140,7 @@ const StarCalculator = () => {
           </div>
 
           <div className="input-full">
-            <label htmlFor="currentReviews">Số đánh giá hiện tại</label>
+            <label htmlFor="currentReviews">S? d�nh gi� hi?n t?i</label>
             <div className="input-wrapper">
               <input
                 type="number"
@@ -140,11 +157,11 @@ const StarCalculator = () => {
 
           <div className="button-group">
             <button type="submit" className="btn-calculate">
-              Tính toán
+              T�nh to�n
             </button>
             {showResult && (
               <button type="button" className="btn-reset" onClick={handleReset}>
-                Tính lại
+                T�nh l?i
               </button>
             )}
           </div>
@@ -153,11 +170,11 @@ const StarCalculator = () => {
         {showResult && (
           <div className="result-container" id="result">
             <div className="result-box">
-              <h3>Bạn cần thêm</h3>
+              <h3>B?n c?n th�m</h3>
               <div className="result-number">
-                {requiredReviews.toLocaleString()}
+                {requiredReviews == "8" ? "V� h?n" : String(requiredReviews)}
               </div>
-              <div className="result-label">đánh giá 5 sao</div>
+              <div className="result-label">d�nh gi� 5 sao</div>
               <p
                 style={{
                   marginTop: "12px",
@@ -165,15 +182,17 @@ const StarCalculator = () => {
                   opacity: 0.9,
                 }}
               >
-                để đạt được đánh giá {targetRating} sao
+                {requiredReviews == "8"
+                  ? "Kh�ng th? d?t tuy?t d?i 5.0 do d� c� d�nh gi� th?p hon."
+                  : d? d?t du?c d�nh gi�  sao}
               </p>
             </div>
 
             <div className="success-alert">
-              <h5>Bạn muốn cải thiện đánh giá của mình?</h5>
+              <h5>B?n mu?n c?i thi?n d�nh gi� c?a m�nh?</h5>
               <p>
-                Chúng tôi có thể giúp bạn tăng số lượt đánh giá tích cực một
-                cách tự nhiên và hiệu quả.
+                Ch�ng t�i c� th? gi�p b?n tang s? lu?t d�nh gi� t�ch c?c m?t
+                c�ch t? nhi�n v� hi?u qu?.
               </p>
               <a
                 href="https://hyperz.vn/"
@@ -181,7 +200,7 @@ const StarCalculator = () => {
                 rel="noopener noreferrer"
                 className="btn-service"
               >
-                Khám phá dịch vụ tại HyperZ →
+                Kh�m ph� d?ch v? t?i HyperZ ?
               </a>
             </div>
           </div>
